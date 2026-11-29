@@ -42,4 +42,6 @@ export interface OmniModule {
   icon: string;
   Popup: Component;
   shortcut?: OmniShortcut;
+  // Count shown on the module's tab until the tab is opened.
+  unread?: () => Promise<number>;
 }

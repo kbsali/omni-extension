@@ -54,6 +54,7 @@ test('ntfy lists messages with a link and a downloadable file', async ({
     await expect(
       popup.getByRole('link', { name: 'https://example.com/x' })
     ).toBeVisible();
+    await expect(popup.getByText('2 new')).toBeVisible();
     const downloadPromise = popup.waitForEvent('download');
     await popup.getByRole('button', { name: /Download report\.txt/ }).click();
     const download = await downloadPromise;

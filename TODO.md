@@ -1,7 +1,17 @@
 # TODO
 
+## Shortcut hints
+
+- [ ] Kevin: reload the extension, check the bound key under the Dark, Cookies and Emoji tabs and the key legend at the bottom of the emoji picker
+- [ ] **~** Tabs show the bound shortcut (`chrome.commands.getAll`), emoji picker shows its keys (feat/shortcut-hints)
+
 ## ntfy module
 
+- [x] 2026-11-29 Kevin: pick the read/unread design: watermark per topic
+- [ ] Kevin: reload the extension, open the ntfy tab twice, check the "N new" count and highlight on the 1st visit only
+- [ ] **~** Unread messages: per-topic `lastRead` watermark, highlight and "N new" count (feat/shortcut-hints)
+- [ ] **~** Unread count on the toolbar icon (1 min alarm, `since=` poll) and on the ntfy tab label (feat/shortcut-hints)
+- [ ] Kevin: reload the extension, send a message to the topic, check the icon count within 1 min and the tab label count, both cleared once the ntfy tab is opened
 - [ ] Kevin: open the ntfy tab, Settings, enter the self-hosted server URL and access token
 - [x] 2026-11-23 ntfy tab lists a topic's messages, links clickable, attachments downloadable (feat/ntfy-module)
 

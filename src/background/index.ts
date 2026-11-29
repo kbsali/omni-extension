@@ -1,9 +1,11 @@
 import { migrateSites } from '../core/storage';
+import { wireUnreadBadge } from '../modules/ntfy/badge';
 import { wireShortcuts } from './shortcuts';
 
 console.log('[omni/bg] service worker started');
 
 wireShortcuts();
+wireUnreadBadge();
 
 // No seeding: readStorage() fills defaults, and writing them here on a fresh
 // install could overwrite settings still arriving through sync.

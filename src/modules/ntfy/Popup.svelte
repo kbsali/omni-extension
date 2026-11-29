@@ -6,6 +6,9 @@
     fetchMessages,
     formatSize,
     isExpired,
+    markRead,
+    readKey,
+    setBadge,
     splitLinks,
     type NtfyAttachment,
     type NtfyMessage,
@@ -17,6 +20,9 @@
   let loading = $state(false);
   let error: string | null = $state(null);
   let showSettings = $state(false);
+  // Ids of the messages newer than the watermark when they were fetched; they
+  // stay highlighted for the life of the popup.
+  let unread: Set<string> = $state(new Set());
 
   const isHttp = (url?: string): url is string => !!url && /^https?:\/\//i.test(url);
 
@@ -29,11 +35,30 @@
     error = null;
     try {
       messages = await fetchMessages(settings);
+      await markSeen(messages);
     } catch (err) {
       error = errorText(err);
     } finally {
       loading = false;
     }
+  }
+
+  // Showing the list marks it read: the watermark is saved now, not on close,
+  // since a write started while the popup closes may never finish.
+  async function markSeen(fresh: NtfyMessage[]): Promise<void> {
+    const key = readKey(settings);
+    const storage = await readStorage();
+    const ntfy = storage.modules.ntfy;
+    const since = ntfy.lastRead[key] ?? 0;
+    unread = new Set([...unread, ...fresh.filter((m) => m.time > since).map((m) => m.id)]);
+    await writeStorage({
+      ...storage,
+      modules: {
+        ...storage.modules,
+        ntfy: { ...ntfy, lastRead: markRead(ntfy.lastRead, key, fresh) },
+      },
+    });
+    await setBadge(0);
   }
 
   onMount(async () => {
@@ -52,13 +77,22 @@
       const storage = await readStorage();
       await writeStorage({
         ...storage,
-        modules: { ...storage.modules, ntfy: { ...settings } },
+        modules: {
+          ...storage.modules,
+          ntfy: {
+            ...storage.modules.ntfy,
+            server: settings.server,
+            topic: settings.topic,
+            token: settings.token,
+          },
+        },
       });
     } catch (err) {
       error = errorText(err);
       return;
     }
     showSettings = false;
+    unread = new Set();
     await load();
   }
 
@@ -79,6 +113,7 @@
 <div class="ntfy">
   <div class="bar">
     <span class="topic" title={settings.server}>{settings.topic}</span>
+    {#if unread.size > 0}<span class="new">{unread.size} new</span>{/if}
     <button type="button" onclick={load} disabled={loading}>
       {loading ? 'Loading…' : 'Refresh'}
     </button>
@@ -109,9 +144,9 @@
 
   <ul class="list">
     {#each messages as msg (msg.id)}
-      <li>
+      <li class:unread={unread.has(msg.id)}>
         <div class="meta">
-          <strong>{msg.title ?? ''}</strong>
+          <strong>{#if unread.has(msg.id)}<span class="sr-only">New: </span>{/if}{msg.title ?? ''}</strong>
           <time>{when(msg.time)}</time>
         </div>
         {#if msg.message}
@@ -224,6 +259,24 @@
   .list li {
     padding: 8px 12px;
     border-bottom: 1px solid #2a2a30;
+  }
+  .list li.unread {
+    border-left: 3px solid #e4205f;
+    padding-left: 9px;
+    background: #17171c;
+  }
+  .new {
+    font-size: 11px;
+    color: #ff6b9a;
+    white-space: nowrap;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .meta {
     display: flex;
