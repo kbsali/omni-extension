@@ -10,8 +10,9 @@ export default defineManifest({
     'Dark mode, cookie editor, emoji picker, ntfy messages and article to PDF',
   // The <all_urls> host permission already exposes tab.url: no 'tabs' or 'activeTab'.
   // 'scripting' reads a tab's live DOM for the article export; with <all_urls>
-  // already granted it adds no install warning.
-  permissions: ['storage', 'cookies', 'scripting'],
+  // already granted it adds no install warning. 'alarms' (no warning either)
+  // runs the ntfy unread check behind the toolbar badge.
+  permissions: ['storage', 'cookies', 'scripting', 'alarms'],
   host_permissions: ['<all_urls>'],
   content_scripts: [
     {

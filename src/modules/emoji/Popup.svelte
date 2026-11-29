@@ -176,7 +176,8 @@
   {/if}
 
   <div class="status">
-    {visible[selected]?.name ?? ''}
+    <span class="name">{visible[selected]?.name ?? ''}</span>
+    <span class="hints"><kbd>←↑↓→</kbd> move <kbd>Enter</kbd> copy <kbd>Esc</kbd> {query ? 'clear' : 'close'}</span>
   </div>
 </div>
 
@@ -275,13 +276,28 @@
     background: #1a0f12;
   }
   .status {
+    display: flex;
+    gap: 8px;
     padding: 6px 12px;
     border-top: 1px solid #2a2a30;
-    opacity: 0.7;
     font-size: 12px;
     min-height: 18px;
     white-space: nowrap;
+  }
+  .status .name {
+    flex: 1;
+    opacity: 0.7;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .hints {
+    font-size: 10px;
+    opacity: 0.5;
+  }
+  .hints kbd {
+    font: inherit;
+    padding: 0 3px;
+    border: 1px solid #3a3a42;
+    border-radius: 3px;
   }
 </style>

@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  badgeText,
+  countUnread,
   fetchMessages,
   formatSize,
   isExpired,
+  markRead,
   parseMessages,
+  readKey,
   splitLinks,
   topicUrl,
 } from '../../../src/modules/ntfy/service';
@@ -83,5 +87,42 @@ describe('modules/ntfy/service', () => {
     expect(isExpired(att, 99_000)).toBe(false);
     expect(isExpired(att, 101_000)).toBe(true);
     expect(isExpired({ name: 'f', url: 'u' })).toBe(false);
+  });
+
+  it('keys lastRead by normalized server and topic', () => {
+    expect(readKey(settings)).toBe('https://ntfy.example.com|kbsali-all');
+  });
+
+  it('moves the watermark to the newest message, never backwards', () => {
+    const msgs = parseMessages(body);
+    expect(markRead({}, 'k', msgs)).toEqual({ k: 30 });
+    expect(markRead({ k: 50, other: 1 }, 'k', msgs)).toEqual({
+      k: 50,
+      other: 1,
+    });
+    expect(markRead({ k: 5 }, 'k', [])).toEqual({ k: 5 });
+  });
+
+  it('polls since the watermark when one is given', () => {
+    expect(topicUrl(settings, 42)).toBe(
+      'https://ntfy.example.com/kbsali-all/json?poll=1&since=42'
+    );
+  });
+
+  it('counts the messages newer than the watermark', async () => {
+    const fetchFn = vi.fn(async () => new Response(body));
+    const lastRead = { [readKey(settings)]: 10 };
+    expect(await countUnread({ ...settings, lastRead }, fetchFn)).toBe(1);
+    expect(fetchFn).toHaveBeenCalledWith(
+      'https://ntfy.example.com/kbsali-all/json?poll=1&since=10',
+      expect.anything()
+    );
+    expect(await countUnread({ ...settings, lastRead: {} }, fetchFn)).toBe(2);
+  });
+
+  it('caps the badge text and hides it at 0', () => {
+    expect(badgeText(0)).toBe('');
+    expect(badgeText(7)).toBe('7');
+    expect(badgeText(150)).toBe('99+');
   });
 });

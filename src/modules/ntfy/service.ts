@@ -26,9 +26,33 @@ function authHeaders(token: string): HeadersInit {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-export function topicUrl({ server, topic }: NtfyStorage): string {
-  const base = server.trim().replace(/\/+$/, '');
-  return `${base}/${encodeURIComponent(topic.trim())}/json?poll=1&since=all`;
+type Topic = Pick<NtfyStorage, 'server' | 'topic'>;
+type Connection = Topic & Pick<NtfyStorage, 'token'>;
+
+const serverBase = (server: string): string =>
+  server.trim().replace(/\/+$/, '');
+
+// since: unix seconds; 0 asks for everything the server still caches.
+export function topicUrl({ server, topic }: Topic, since = 0): string {
+  return `${serverBase(server)}/${encodeURIComponent(topic.trim())}/json?poll=1&since=${since || 'all'}`;
+}
+
+// Key of a topic in NtfyStorage.lastRead.
+export function readKey({ server, topic }: Topic): string {
+  return `${serverBase(server)}|${topic.trim()}`;
+}
+
+// Moves the topic's watermark to its newest message, never backwards (the
+// server may already have dropped what was seen).
+// ponytail: time is in seconds, so a message sent in the same second as the
+// newest one seen counts as read; store the id too if that ever shows.
+export function markRead(
+  lastRead: NtfyStorage['lastRead'],
+  key: string,
+  messages: readonly NtfyMessage[]
+): NtfyStorage['lastRead'] {
+  const newest = Math.max(lastRead[key] ?? 0, ...messages.map((m) => m.time));
+  return { ...lastRead, [key]: newest };
 }
 
 // The poll endpoint answers with one JSON object per line; keepalive and
@@ -43,10 +67,11 @@ export function parseMessages(body: string): NtfyMessage[] {
 }
 
 export async function fetchMessages(
-  settings: NtfyStorage,
-  fetchFn: typeof fetch = fetch
+  settings: Connection,
+  fetchFn: typeof fetch = fetch,
+  since = 0
 ): Promise<NtfyMessage[]> {
-  const res = await fetchFn(topicUrl(settings), {
+  const res = await fetchFn(topicUrl(settings, since), {
     headers: authHeaders(settings.token),
   });
   if (!res.ok) throw new Error(`ntfy answered ${res.status} ${res.statusText}`);
@@ -68,6 +93,27 @@ export async function downloadAttachment(
   a.download = att.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(href), 10_000);
+}
+
+// Asks only for what came after the watermark, then filters again: the
+// server's `since` bound may be inclusive.
+export async function countUnread(
+  settings: NtfyStorage,
+  fetchFn: typeof fetch = fetch
+): Promise<number> {
+  const since = settings.lastRead[readKey(settings)] ?? 0;
+  const messages = await fetchMessages(settings, fetchFn, since);
+  return messages.filter((m) => m.time > since).length;
+}
+
+export function badgeText(count: number): string {
+  if (count <= 0) return '';
+  return count > 99 ? '99+' : String(count);
+}
+
+export async function setBadge(count: number): Promise<void> {
+  await chrome.action.setBadgeBackgroundColor({ color: '#e4205f' });
+  await chrome.action.setBadgeText({ text: badgeText(count) });
 }
 
 export function splitLinks(text: string): TextPart[] {
