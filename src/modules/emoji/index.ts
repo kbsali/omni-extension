@@ -1,11 +1,10 @@
 import type { OmniModule } from '../../core/types';
-import Popup from './Popup.svelte';
 
 const emoji: OmniModule = {
   id: 'emoji',
   label: 'Emoji',
   icon: '😀',
-  Popup,
+  Popup: () => import('./Popup.svelte'),
   shortcut: {
     commandName: 'open-emoji',
     description: 'Open emoji picker',

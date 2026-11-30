@@ -10,8 +10,9 @@
 - [x] 2026-11-29 Kevin: pick the read/unread design: watermark per topic
 - [ ] Kevin: reload the extension, open the ntfy tab twice, check the "N new" count and highlight on the 1st visit only
 - [ ] **~** Unread messages: per-topic `lastRead` watermark, highlight and "N new" count (feat/shortcut-hints)
-- [ ] **~** Unread count on the toolbar icon (1 min alarm, `since=` poll) and on the ntfy tab label (feat/shortcut-hints)
-- [ ] Kevin: reload the extension, send a message to the topic, check the icon count within 1 min and the tab label count, both cleared once the ntfy tab is opened
+- [x] 2026-11-30 Toolbar icon count fixed: the service worker crashed at load (Svelte via the registry), popups now lazy-loaded (fix/sw-crash-badge)
+- [x] 2026-11-30 Unread count on the toolbar icon (1 min alarm, `since=` poll) and on the ntfy tab label (feat/shortcut-hints)
+- [x] 2026-11-30 Kevin: reload the extension, send a message to the topic, check the icon count within 1 min and the tab label count, both cleared once the ntfy tab is opened
 - [ ] Kevin: open the ntfy tab, Settings, enter the self-hosted server URL and access token
 - [x] 2026-11-23 ntfy tab lists a topic's messages, links clickable, attachments downloadable (feat/ntfy-module)
 

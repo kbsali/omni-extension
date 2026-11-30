@@ -1,11 +1,10 @@
 import type { OmniModule } from '../../core/types';
-import Popup from './Popup.svelte';
 
 const cookies: OmniModule = {
   id: 'cookies',
   label: 'Cookies',
   icon: '🍪',
-  Popup,
+  Popup: () => import('./Popup.svelte'),
   shortcut: {
     commandName: 'open-cookies',
     description: 'Open cookies editor',

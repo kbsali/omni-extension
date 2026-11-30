@@ -40,7 +40,9 @@ export interface OmniModule {
   id: string;
   label: string;
   icon: string;
-  Popup: Component;
+  // Lazy: the service worker imports the registry too, and evaluating Svelte
+  // there throws (`window is not defined`), killing every listener.
+  Popup: () => Promise<{ default: Component }>;
   shortcut?: OmniShortcut;
   // Count shown on the module's tab until the tab is opened.
   unread?: () => Promise<number>;

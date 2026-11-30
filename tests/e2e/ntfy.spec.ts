@@ -64,3 +64,17 @@ test('ntfy lists messages with a link and a downloadable file', async ({
     server.close();
   }
 });
+
+// The worker once threw at load (Svelte evaluated through the registry):
+// no listener, no alarm, so no toolbar badge and no shortcuts.
+test('service worker wires the unread alarm and the shortcuts', async ({
+  context,
+}) => {
+  const [sw] = context.serviceWorkers();
+  await expect
+    .poll(() => sw!.evaluate(() => chrome.alarms.get('ntfy-unread')))
+    .toBeDefined();
+  expect(
+    await sw!.evaluate(() => chrome.commands.onCommand.hasListeners())
+  ).toBe(true);
+});

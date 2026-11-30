@@ -25,7 +25,7 @@ function makeModule(
     label: id,
     icon: '?',
     // @ts-expect-error — Component type not needed for dispatcher tests
-    Popup: null,
+    Popup: async () => ({ default: null }),
     shortcut,
   };
 }
