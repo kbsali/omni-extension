@@ -1,6 +1,5 @@
 import { extractETLD1 } from '../../core/domain';
 import type { OmniModule, ShortcutCtx } from '../../core/types';
-import Popup from './Popup.svelte';
 import { nextSiteValueOnToggle } from './service';
 import { setSiteMode } from './storage';
 
@@ -22,7 +21,7 @@ const dark: OmniModule = {
   id: 'dark',
   label: 'Dark',
   icon: '🌙',
-  Popup,
+  Popup: () => import('./Popup.svelte'),
   shortcut: {
     commandName: 'toggle-dark',
     description: 'Toggle dark mode for current site',

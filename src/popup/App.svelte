@@ -69,8 +69,11 @@
 
 <section class="panel">
   {#if activeModule}
-    {@const Component = activeModule.Popup}
-    <Component />
+    {#await activeModule.Popup() then { default: Component }}
+      <Component />
+    {:catch err}
+      <p role="alert">Failed to load {activeModule.label}: {err}</p>
+    {/await}
   {/if}
 </section>
 

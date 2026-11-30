@@ -1,11 +1,10 @@
 import type { OmniModule } from '../../core/types';
-import Popup from './Popup.svelte';
 
 const article: OmniModule = {
   id: 'article',
   label: 'PDF',
   icon: '📄',
-  Popup,
+  Popup: () => import('./Popup.svelte'),
 };
 
 export default article;
