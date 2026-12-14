@@ -1,5 +1,7 @@
 # TODO
 
+## Tab order - [ ] Kevin: reload the extension, check the popup opens on ntfy, tabs in order ntfy, Emoji, PDF, Dark, Cookies - [x] 2026-12-14 Tabs reordered, ntfy is the default tab (feat/tab-order)
+
 ## Shortcut hints
 
 - [ ] Kevin: reload the extension, check the bound key under the Dark, Cookies and Emoji tabs and the key legend at the bottom of the emoji picker
