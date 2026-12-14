@@ -31,6 +31,7 @@ test('toggling dark mode injects style element on the active site', async ({
     await popup.goto(
       `chrome-extension://${extensionId}/src/popup/index.html?sourceUrl=${encodeURIComponent(target.url())}`
     );
+    await popup.getByRole('button', { name: /Dark/ }).click();
     await expect(popup.getByText('Current site: example.com')).toBeVisible();
     await popup.getByRole('switch').click();
 

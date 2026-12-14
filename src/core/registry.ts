@@ -5,4 +5,4 @@ import emoji from '../modules/emoji';
 import ntfy from '../modules/ntfy';
 import type { OmniModule } from './types';
 
-export const modules: OmniModule[] = [dark, cookies, emoji, ntfy, article];
+export const modules: OmniModule[] = [ntfy, emoji, article, dark, cookies];

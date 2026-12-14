@@ -13,6 +13,7 @@ test('emoji copies and saves recents after a dark mode write', async ({
   const popupUrl = `chrome-extension://${extensionId}/src/popup/index.html?sourceUrl=${encodeURIComponent(target.url())}`;
   const dark = await context.newPage();
   await dark.goto(popupUrl);
+  await dark.getByRole('button', { name: /Dark/ }).click();
   await dark.getByRole('switch').click();
   await expect(target.locator('style#omni-dark-style')).toHaveCount(1);
   await dark.close();
